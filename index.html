@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منبه الدواء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF3F4;
+    --panel:#FFFFFF;
+    --ink:#173238;
+    --ink-soft:#5C7378;
+    --teal:#1B8A8A;
+    --teal-dark:#106363;
+    --line:#D7E6E6;
+    --danger:#D64545;
+    --off:#B9C4C4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;min-height:100%;}
+  body{
+    font-family:'Cairo', Tahoma, Arial, sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    min-height:100vh;
+  }
+  .hero{text-align:center;padding:38px 20px 10px;}
+  .hero h1{font-weight:800;font-size:1.9rem;margin:0 0 6px;color:var(--teal-dark);}
+  .hero p{color:var(--ink-soft);margin:0;font-size:0.92rem;}
+
+  .credit-badge-wrap{display:flex;flex-direction:column;align-items:center;margin-top:12px;}
+  .credit-badge{
+    background:#fff;
+    border:1.5px solid var(--teal);
+    color:var(--teal-dark);
+    font-family:'Cairo',sans-serif;
+    font-size:0.78rem;
+    font-weight:700;
+    padding:5px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    letter-spacing:0.3px;
+  }
+  .credit-badge:hover{background:rgba(27,138,138,0.08);}
+  .credit-panel{
+    margin-top:10px;
+    max-width:300px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;
+    text-align:center;
+    animation:creditReveal 0.25s ease;
+    box-shadow:0 8px 18px rgba(23,50,56,0.10);
+  }
+  .credit-photo{
+    width:84px;height:84px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2.5px solid var(--teal);
+    display:block;
+    margin:0 auto 12px;
+  }
+  .credit-text{color:var(--ink-soft);font-size:0.82rem;line-height:1.6;}
+  .credit-panel[hidden]{display:none;}
+  @keyframes creditReveal{
+    from{opacity:0;transform:translateY(-6px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:20px 18px 70px;}
+
+  .next-card{
+    background:var(--teal);
+    color:#fff;
+    border-radius:16px;
+    padding:22px 20px;
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .next-card .label{font-size:0.85rem;opacity:0.85;margin-bottom:6px;}
+  .next-card .med{font-size:1.4rem;font-weight:800;margin-bottom:4px;}
+  .next-card .time{font-size:1.8rem;font-weight:800;}
+  .next-card.empty{background:var(--panel);color:var(--ink-soft);border:1.5px dashed var(--line);}
+
+  .add-btn{
+    width:100%;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:15px;
+    font-family:'Cairo',sans-serif;
+    font-weight:800;
+    font-size:1rem;
+    cursor:pointer;
+    margin-bottom:22px;
+  }
+  .add-btn:hover{background:var(--teal-dark);}
+
+  .med-list{display:flex;flex-direction:column;gap:12px;}
+  .med-card{
+    background:var(--panel);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:16px 16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .med-card.disabled{opacity:0.5;}
+  .pill-icon{
+    flex:none;
+    width:44px;height:44px;
+    border-radius:12px;
+    background:rgba(27,138,138,0.12);
+    color:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pill-icon svg{width:24px;height:24px;}
+  .med-info{flex:1;min-width:0;}
+  .med-name{font-weight:700;font-size:1.02rem;}
+  .med-meta{color:var(--ink-soft);font-size:0.82rem;margin-top:2px;}
+  .med-time{
+    font-weight:800;
+    font-size:1.3rem;
+    color:var(--teal-dark);
+    direction:ltr;
+  }
+  .med-actions{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;}
+  .toggle{
+    width:44px;height:24px;
+    border-radius:999px;
+    background:var(--off);
+    position:relative;
+    cursor:pointer;
+    border:none;
+    padding:0;
+  }
+  .toggle.on{background:var(--teal);}
+  .toggle .knob{
+    position:absolute;top:2px;right:2px;
+    width:20px;height:20px;
+    border-radius:50%;
+    background:#fff;
+    transition:transform 0.15s;
+  }
+  .toggle.on .knob{transform:translateX(-20px);}
+  .del-btn{background:none;border:none;color:var(--ink-soft);font-size:0.78rem;cursor:pointer;padding:0;}
+  .del-btn:hover{color:var(--danger);}
+
+  .empty-note{text-align:center;color:var(--ink-soft);padding:24px 10px;font-size:0.9rem;}
+
+  .note-box{
+    margin-top:22px;
+    background:rgba(27,138,138,0.08);
+    border:1px solid rgba(27,138,138,0.22);
+    border-radius:10px;
+    padding:13px 16px;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    line-height:1.7;
+    text-align:center;
+  }
+
+  /* Modal (add form) */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(10,25,30,0.5);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+  .overlay[hidden]{display:none;}
+  .modal{
+    background:var(--panel);
+    border-radius:16px;
+    padding:24px 22px;
+    width:100%;max-width:380px;
+  }
+  .modal h2{margin:0 0 18px;font-size:1.2rem;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:0.85rem;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  .field input[type=text], .field input[type=time]{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    padding:11px 12px;
+    font-family:'Cairo',sans-serif;
+    font-size:1rem;
+    color:var(--ink);
+    outline:none;
+  }
+  .field input:focus{border-color:var(--teal);}
+  .checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+  .checkbox-row input{width:18px;height:18px;}
+  .checkbox-row label{font-size:0.9rem;}
+  .modal-actions{display:flex;gap:10px;}
+  .modal-actions button{
+    flex:1;
+    border-radius:9px;
+    padding:12px;
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    cursor:pointer;
+    border:1.5px solid var(--line);
+  }
+  .save-btn{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .cancel-btn{background:#fff;color:var(--ink-soft);}
+
+  /* Ringing alert */
+  .ring-overlay{
+    position:fixed;inset:0;
+    background:var(--teal-dark);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:30px;
+    z-index:100;
+    color:#fff;
+  }
+  .ring-overlay[hidden]{display:none;}
+  .ring-overlay .bell{font-size:3.2rem;margin-bottom:14px;animation:bellshake 0.5s infinite;}
+  @keyframes bellshake{
+    0%,100%{transform:rotate(0deg);}
+    25%{transform:rotate(-12deg);}
+    75%{transform:rotate(12deg);}
+  }
+  .ring-overlay .ring-med{font-size:1.8rem;font-weight:800;margin-bottom:8px;}
+  .ring-overlay .ring-time{font-size:1.1rem;opacity:0.85;margin-bottom:30px;}
+  .taken-btn{
+    background:#fff;
+    color:var(--teal-dark);
+    border:none;
+    border-radius:12px;
+    padding:16px 40px;
+    font-family:'Cairo',sans-serif;
+    font-weight:800;
+    font-size:1.05rem;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="credit-badge-wrap">
+    <button type="button" class="credit-badge" id="creditBadge">بواسطة عبد المؤمن</button>
+    <div class="credit-panel" id="creditPanel" hidden>
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAEsASwDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAQIAAwQFBgcI/8QAPhAAAQMDAgQDBQYEBQUBAQAAAQACEQMEIQUxBhJBURNhcQcUIoGRIzJSobHBM0LR4QgVJGLwFlNygvFjs//EABsBAQEAAwEBAQAAAAAAAAAAAAABAgMEBQYH/8QAKxEBAAICAQMEAAYCAwAAAAAAAAECAxEEEiExBRNBUQYVIkJhkTKBQ1Kx/9oADAMBAAIRAxEAPwD3hoTdYOISgdQo/IytapOVDJEzCUv2hAuRDjDd+iQiUCUCYyghndEZb5oAjuiADlAWiEzdlIl09E0BBFFIlE5QKRlHPRAgSiJnpCCOnCVxgRumIBQLZGUCN3k5GyZuHRKnKQDj0Qa2DCBy0IdYUCE+SCAR6IEdkSMIAoF6xulfuTGFZsYSOGfJAmSMnKhbmIHzTOkCRKHMQO0oIKZahEHOYVgyOUzKVwycBApAJxCATtkCEsSYKLCDyUJx+qJEYSz5oCf0QCPRAIDsh0U3Pkp2CmgHHsllM5Kd1RmEwEOhlQoboitxgjdFvxGe+yaBOcoNENiZQRxIxCST2RMz/wAyi1vNvhBACR5JgMGFBvthEYx3QQYwd1YGzulIG/VMAghEDCBBjZNlSMBAnN0TAoiCEeWQBOxQLvgIGUx+E9FIkboKnSRHREd8puUeRhGB0+UIF6KQQD2T8vZAlrR8RAG2UCoESE4aJiVC0BAnLKVzVaN1HBBSRAhLBPfdWvbMxhLyoF5XCTMyU0A5QGN0Q6N4QAjCWPVP1SmR5hFgnNhQ9MBMe2yCAKQjGFAgEQEOyYjqSh1QLElSP+QmLShsgvKkhSVD5IgdSUIMeSnqjOEAjqVCiZPRECUABU2yoRCIjlKAAq1IwAnCsA3QQIgSoBCI8soBHkfVONlBlT0QKW9QpykjCaD1QDYzKBI7oV69CzZ4lxVp0GDJfUdytHzOFoON+PNI4D04XWp1Bz1JFKi0/HUPkF8le0X2ra3xjdu97uHULRpJp2lJx5KeIyepO6Lp9J8Ue3jg3hmpWtxd1L+6p/yWoD2yenNMY7ea8q1n/Enr9+9rrTSbO0tw+Sx7y9zh5nYLwWpeCpRcGtAdUPXoFjvdAD2ViT1aeiujT3in/iP4woPe5tjZ1rdz3OaBuZ2BjyXQcI/4nmc7aWv6ZU8F7j9tRdzPZk4IO8Aj6ea+a6V+6m2ZIcDMyrzeG6c0kNaJ+IB0J0j764d4k0riqxZeaTe0rqkckU3S5vaRuFtS2Bsvgrhji3UuGr9t3pN5XtqofhvPjlBwCOo8j3X0r7Pvb7Z648WXEDqVrcVCynSrtB5arzuD+EzEdMqT2NPXiMQqnNdzHssh/ln0Vbh5FEVQEIlPyeiXlIO4QEBBwzvhNGMpXCQikIkwES2ITRhToI6IAZSgplB6oFLQd/VQBMRMKeSBXbpCT3hWO22SEoLtxKEx1SPBdEGE8SfVETqURsEDjfZGZKCSj+STM4TkAYKAGXHoE0QEolHbqgLI2lOBhK0SZ6qzplAMgptigFOshA/RGAhJhMBKCQue4540sOB9Dq6jeVGc33aNMug1X/hH6k9At3f3ttptnXvbuoKVChTdUe8mOUASvjT2pcc3/HGvvuKz3GiCRQoj7lGkD8LAO5wSepPkjKK7ajjHjfUeMterapqNxUq1XfDTa04pMBwxo6D8z1WkGn/5hVL3U6lZ7sNa3An17L03gz2YU20aV7qIc+s8c4aR92c5/wCYXotjw9Z2rYoWtJp7holceXm1pOoejh9Ptkjcy+dRwNrNcl502u2n0fECPIbrBrcIauapbTsa0bZbuvp26sAxv3BPmsE06YJ+EStH5hb4h0/ldft85f8ARGtbOtHj/wAgkq8K6lQE1GNaI6iIX0RXtmH+WZ2wtTqegUr+kWugA9huso9Qnfdjb0yuuz59eyrbffE8pJC2+n6k5tAOc4NcCHh0Zxscdei6njPhK4psDreh4jZyWN+6FxdG1q0QWVGuAGCCIjOy7seWLxuHm5cNqTqX1L7BvabV1m0Zw1q9y517QH2Dn5NSmBO/cDHdeyPaPI+i+D9Ov7uzqU7i3rPo16L+ZlSm6HDaCCP+YX177J/aDb8fcNUnVKzXaraU2svGEQSYw/tDo6dQVm0TDr4j0Q6kqxzRjEJSDOEQqBCaI+aVwzHZFgCcEBKM9AmjohOSOyAdJKkEkBQCRBRAhBBCHVNKUnHmgV5ycGFWcnZWGMpCBKC1wBeBG2UDh4HcQicnmQAlwRDbYSkSVOaNwpMnYoCDBR6eaAGJUn4tkBCYOGB1hAQcwpy55p6ILAAfkiNlVRcXz0Ct2Ci6EGe6IHmUs+SaYGERY31lOB9UjBKcfmqPM/b9rh0ng2nZ0wTU1GuKJM7MALiPnAHzXz3wZpDdW15hqjnbSbzOMYJkmfqvXf8AErdON3w7bFxhtK4rcs4klrZhcb7MtO93tK91UHx1XRlc/Iv01l2cTH12iHeUQGBrR0ELdaYwF7ZAz3WkpOa14NSGt7krcaXd03DxGcjmjrMwvGrWbTt9BuIjRNXYGlzGwTH6rl6oNOo/JzldhqLaVcOc2QSOq5i7t+StkyDAKt66lnWdwwarywd581ivuC0/EfktnWtvh8oWsuKA5oJ+qx0stXdVWucfNc7q+hUNRpnlhlToR1XR3duCTAK1jgaboK34rTWezjzVi3aXmt9bvsappua5hbLdsrt/YzxgOD+PrKvWqeHY3Z91us/CGP2cf/FwB+q1fGlrz02VgPiHVctL2Fjg6BBBleviv1V28TPTptp9/OAJIkEdwd1U4cqxOF21Rwto3jlrqnuVEOIMyeQZnqs54G62OZXvlApiPRKcoE6EbJTgpjt0VZfkIqyUpcO6rLx3hAvEb5QXSlJGUgd5qEgbIGnCU77gKA4TBoIzCB4BGUowmxsTlKclENuUHGMhQYRjugjTiSiN/JKAAQEQZKBsTmUrsyAoXcrZUbkElAzOVgGDKjahJStEunMBMBnmEqKYuzlWDZVncYVjcD9kJOw4Vg39VWHBO0hVHg/+ImKvFeisDf4envcXEd6uP0WBQB4f4ethRoOr3L2S2kMSTnK3nt3tTW4r0cnIqWJAAG0Vj/VWVrenToNqP+ItbDfJcHKt3iJepwK9pl53d2fEWoVfebknmjFJhLQPriFzlWtrltV93ebqg1pJDAcO7wQvTLq+a9zqfPJA+NrQXQPPsub1HVbFtRzOaq5zSZIaDHrBKxpk7f4uu+CP+3dreHOLde0vUG2V3cVLu0JloqiXNaeoO+OxXpFas2tRbW2BXHac+2vX0xDHzs4bruamlsp6JzNjEALTktW3w24KWr2aPWNTFtbGq1wlpmAdx2XD67x3cWdY+BRp1KY2mQ78luNdqN5HUyTBEFcpWp0KriAxp8ytmKKx3mGvPa8zqssVntEu6jnB9oPUThbCw4stNQqNp1h4D3YE4HoVTR4esuZtY24e7fmOQsp+iWd5ygUmscPwjdbZ9v6c8Vy+d7ZGs2PvlkcZZlcBeUnMqEeR/Jep6ZYOpWht6hL2NBa0k9O3yXEX2ludfttoPxVG02wM5dH7rPBOuzRyo33fZvCbQ3hHQ2gERp9vgiCPsx06LYuTttm2lOnbM+5QY2k30aAP2Suwut5yt3VVOdghWPO6x6roG6Cuo+CR9FTzGfVBxMbpZ6IGJCUOExKXrv8AVQYRVwdhDJKr5kwMILhgKc0KsPlEu7FBkHvASl3ZGI3mEkhxxsEQ4J6hGcJAY2lQOgCQgeZ5kQYCQmduqhnAlBJDnQnccQEgI53JhlxPbCBh8LHY6SmbAbCU5BA6qMkhoUU481YNtlWPNO2fJA4GQuD419pjNB12loNk+my7c0PfUqU+cNO4bGw9T3+a7xpn0Xg17Tbf+2HWLmu0Flsx+XbAhxaFzcrJNK9npemcambJPX3iIbLjXWv+qbjQLmpamjd27n0K/Jmm5riCC077g46eaGre8VKBpW3LzkES7YLHptZ7/Tt/GpPdz+NyNeHFgBwtsKXO7mIledky2vqZetTjVxWmKeHlGpcG6rWq1qmp1Kl9QLSGUberyMYT1Lcc8HOSuCo8F6zQvqQ908FrC1hfQd8RE5cc7r6QutPY5vNzvpz2dAWuOm0RU5iXv9XZXRXkzWupab8GLW6tuY4Q0W4tbJz9QoGnU54pOeRzPafxAdQurvbqpRsG0uYwR3Si2aS0nYdFja07lYekAgLjvfqtt248fRV57r1w+rXc0nrC5tofc1a7bdtOqbdjnnxnEBxAmABuV0uoUPFrPIndV6dp4fXc97QSO+67MdoiO7gy0mZnTjLfifVbi7ZRsqVk5ksHK2iaXMSBI3nE7+Uro9I1w3Fy63rN8G5pnlqUy6fmD1C29fQLepULhZs9Wj+iqHD1rSLXC1ZTLTII3Wy+Wkx4aKYclZ7y6azeKlsJjC03DWmjWfaHols0OPNqVKQPwteHH5Q0rYWDTTpcoWDoHEF7wnr1TVNNtretehr2UX3ALm0ScF8AiSASBOMqYrxE7ljmxWv+mr6yqv53F/4jKqdtK+c9D9svEOla/bnUtTutQo1XtFelVDfDc0nIaABykDYjqvot5By0y05B7hdmPJF/Dzs/HvhmOr5Uv6zseqxKzjESDPdZTycjusSstjQpmcpTkpXP3AIhISYU2py4ZQDgeoVRlQTsgv6YUJPoqw8iPJPzSgdpwnVYnommFRluBcCISlmYTtjqVDkohIE5TFn0UUEgoBGJAmFCPiE/RN+iVwJd126IAG7kbosH8xMgogkNIwixssB2CAk4woN+yIOUwElSVhIynHTZLEeacCR2VRJgrwz2g2Fxo/EHENak0811UpVA4HdjgSPzJ+i906rg/abYPNaxvKTabhVa63qte2Wug8wB+Rd9Fycyu8e3p+lZejN0/bzDgbSBaU7nUKoBuqz2AGZhgO31K7hrSXDMALWmwoW/g1KDWsIAZDcDlJB29Vm1rgU9+i8ze30Fu1+7bttKVWiC945j1OYC5/WLilZVKNOmwVjVqBpbTI5mjusbVNfda25DH5aPquY0a6u9Rv3XjnwGP+EkSPNWY3HZZmIdza29KqQKhbRGw5v5VoeIS1r3sDmua3APdae44k1GhrD7e7tjSp5AqNeCPIxGy1uq666pzOe5xaNwBJKVxtd7wxblrWvM9Tgp9PpTVIMEdCsKhrNtc0387KtMgYbVZBKml3pbV5HSBuFutGnPTUy6IUuSNyD0VddtMksjI8lkGsw05DhJyqHvFR5wsYbsmtDQaGMJ6ALldRvKFO7FpVe6k+o3xQ6MEc231XU1j4NtO3MYXCaw92p3NO4p0n8rZpNdG+Sfl1WyIc1I/VtnVLN+p6/pNpQBc6u9rWwOpdA/VfYzmimOQDDfhHoMLwf2I8FO1DXmcQXlP/T6VTDKUjD7h2Y/9QQT8l7w8wF2cauo28z1PLFrxWPhQ/faVg3LswsyqYC11Y8xXS81V88pSTAMpoxKVxkKKScojdT5qBAUZLTKGyBKC1r5KsCxmYMq4PEbEpsZskoygERg4PyVQzT9UUvqITY23+SAgDshzZgAIgYRJBPQIE5i1owM9UeZ3h7qcsiUYxHkgDWqyIylGBCO6imCeMJWjCJx1VQQMLW8SaO7W9JfbUXsZXa4VKRf93mHQ+Rk/ktk0JvRS1YtGpZUvNLRaPMPJn8F8W1bhr69rb29tbc1R9V1druZrRJDQMkn5LU6hWcSSN17jAdLXfdcOU+h3Xies2jrK+rW1T71Go6mfOCvM5OGMcRNXvcPmXz2nrcXxHePZTFMAl7zytjut9w62lRtadNvximIcYxzLW6vYmpXY5rA7lEwtBb1uJbvXmaLeAWdo9pcyrQBIIgnlnofVaccdUdnXfJ0z3dnr2m295bu8J1PxZwOcSVxl/w7fUGGpzCo3qAchbzS/Zrqtw+gDq0tdSNWqQ77vaB5rXVOCtdpXlxSff1fBpENa8mQ4kTt+vqs41HykzSY8tNRbyGHAiO4QrPax4c0w4ZlNS0zWKTqRc6mRUe5rmPn4QMz+S1NDV6Oq1XNt6NVrmfePLLSfIrZ07jbni8ROodVZ3fj0Wlpws+kIguWh0Km9tu4umDUPL6f/VvbceJUAytTba22NrtYs93owQKhdJ9Oix7PTLvU307Sxa43VWq1tMN3cSYgfVe68M+zvSdc4GpW2s2znOu6vvbKlN3JUowOVpaemJxkGVtuF/ZloPCd0Ly1F1c3TcMq3Lw7w+hLQABMTnK6q8eZ1LgnnUrExru2PCnDlHhPh600ei7xHUWl1ap/3KpMvd9cegC2bxhWuEdZVLzMhdsRqNPJtabTuWLXMNPda54+I4WwuMA4WE5EVHsEjhlWHBSFAsEJYTlDogCh7IoIC0p5IxhIBATjZBsBhqO3RIZgQFZCqBmemESSiIB2KPJkTsgDc4P5JuXIPTzUAgYAQJygJ7DCBxnZSZ2SEwdpUkPzSeqZs4StyrAiioMqDzTCJVQRlMAhPZFqAg5815/7StDc17NXotJY+KdaP5XD7rvmMeoHdd+cPB77oXFtRvaFS1uGCpRqtLHtPUHda8uOL16ZbcGWcV4tDwLl8SoJ6bptTax1uH+H4vKIc3qW+RWZfWXuGoXFrJPgVX05PWDH6LCuqFwaZdTBIPQZK8TvS3d9RivExFmrtNWvtCujdaXf+PTfT8Pw6/xNa2dokRCWrxLxA01K1Wrpbi4g4pOwIxs4LSatp9dxdNKo2SSeUELUutnBvhOfXAIjddUWr50ztGGe8wLqt5c1TSqanWuanxfCAGtAJzIH7rIt7GlaURSpNAEbgIW1Olbs5KTAC7c9T6rNa2W5S999oclq13+mFlBoDGsaIDRhbOnUba0zUxzbNHcrWMcKYBPRK678S4bJ+Bv/ACVhDXee3Z9XaPR930bT6URyWtFvz5BP5rJXnXsu9rlHj2n7vXsWWdVg5GGm8uY6MQZyDj0XonMOpletSYmOzwLRMT3BwVTm74V2EjhKyYwwa7cbeqwqgjY79lsbgdlhOb5ZKisV8joqyVfVbvnZUuCBUCEx2SoCgQj0QQQdlYBhK0Eq1rTCDNAyrAOqEQYU5owqg9UZ8kJ6wigUygSmIOcpDsgnVTOJ6oZMRuiM/VQOPomCHREIohQboHKZqqHGyZuEs4wiDsgeUwaT6pRCdpzv9UHj/HlD3Hi69MQ2sGVwOh5mgfqCtXa39OhHNBB2K2HHfEFjr/EbvcnB4s6TaDqgOHmXGflkLmnUXP5mjc5C8TNr3Jh9FxbTGOsttqN/bVGDmLeUdFob33asCOVsGckLUXtWrRrkV31GjZo5ZHqsSrqVMYNSoYGwao6pyRLIrUKDXTTCxa1dlKRKw7jU3v8AhpsLG+awyalQyZJlZQ557yzHXRe6G7Ki8ufd6L6hxATUqZ3OFn8PcL1OLtU8CrzNsKBDrl4H3s/wx5nr2CzpEzZqvMRWZl1vsK0OrpXClG9rhzat291ds4dyk/D+Qle+aNqzdSo8j3j3lg+IH+aP5h/zdcBb02W9JlOm0NYwBrWgQAB0WZbXNS3qsq03lj2kEEdF3xfUvHvG3ocyhPktDYcWW1QBl+5tCoT8L2g8rh57x+i3VOtTr0/Eo1GVGHZzHSFviYlp1pVVMz+axKmPJZdQb+axKp7IMepjJVBCtqnYKrMZQKcIbnZMT5IIIQpCHX0TtydkDsarOUqNOE3MAgyUDupMbhHG8yqgjZGUAogJIhVueA4jsnnCUsxIGUAGdkwBxtCAHKMmB1CjQSZ6ILAAd0ZQ6IgdVFSMpxkJUQJVRC7KdrgAO6qLMpm4Cgtlcr7UtYq6J7P9Wv6L3038ophzdwOv9F1IK0/HegN4q4H1jR4JfXpOa0gfdJGD9VLeGVPO3yZ7LeIr3Wtc1Z909zqT2NqMadmHmOPWCfovTXmeUheZ+zOxdpVG9tLhnh3VG7dSrNO4LcQvSaZBg9IXkcyY9ydPd4cTGKNsLVPDq03NqNB6g9lzNajDtsd11d7S5wQI/qtRXthEFoXNEuiYaQ0ZOFYy3HUrJfb8p/cLI07TbnV7gWtpTLnES55HwsHcn9uq3UiZYTMR5UaXo9zrd82ytPh61KpGKbe/9AvWNF0i10Swp2Vo0imzJJ3c7q49yVTomjW+h2TaFAS8nmqVDu93crZtBK7cdIrDzc+XqnXwsGcIwT+yjcKm/qvpW/LSMVqvwM/293fL9VtczFrXM3B+D4G/CxwOf9354+Sy7LUKtvU57W5fSqb4dyn+6qo6bVNCkKdNxa0crfRWs0u4Lg00D8ws42k6l0FrxTcGKd7Q8Qfjptgn1Gy2Tbujciab58iII+SwdH0UsaDUGOxW0fpdIHAg924hZRMsJrDGdLikO6vNu5h++CB+IFVva0OgOaZ2gystsdKuqO+yYtI80AIWTEjimaQMoGeiR55RKDJDwOolMKgj+61Fa65CfiBA7qr/ADJTqXTp5+aEf/EAcKbrJiJdDCRum5w7rB7JfRK+DyyM9CgeeqgJByp0lDLvqgZx5sItwICQbwrBgqA74/NEIdUwzI6pCiMogwUEVUTdSIUa0uMNEnyWQygGmHA1HfgbiPU9P1UlYC3t31Tyt+Z7Ky6/0N3ScD8DmAO8wrW0nVobVc3k/wC20Q0+vU/P6Ky/oC4tA8DNMwR5LGzLTyv2i+ySlqt9U4i4Zp0aeoVBN1QENbdRsewf0nr16LzqlUq0Kz7W5pPt7mkeWpRqt5XsPmF9D2Dxbgc0mTIWJr3C+g8VMH+ZW1Nz2Ahtdp5arPRwz8tlxZ8MZO/y78HKmkanw8MuKYcwkYK1NakWk8wkr0XX/ZjqumUalbS67NStGAuLajhTrMaMzJ+E/ksPgn2c3Wv3FK/1mhXtNJ3IefDqVj0AG4ae/wBO65I4996d08qnT1RLTcJcA3vGD3Opj3ayYYq3TxgH8LfxO/Tr2XbO4Np8N0TbafTL6IMl+73Hu5ei+607O3p2tpQpULei0Np0mCGsHYBYNalUqHl3HVdlMdaxqHnX5Frz38PPgwz+qsC32p6awVP4YBJgQpa8MV7kyx0BbIhqmdtMxrWMdVqP5KbBzOcdgAhYaVc6lV94qUnMFX7rT/IzoPXqf7LPo6czWL00qDubTrV8Oqja4qjt3a38yupo0GUQGtZEbLOKsZlj0dPZb0GUwNlkMtWdleGye3kn5RCzYhTYGCAICfHVEDH9lHCR19ERi1gSSGwPVYb7WSHEA5WyLUHUoacBFa91MwAQDCxa3wuJbMbcv91s3tAbsFh12gjzRNMUVGHY/I4KwLyvyyFnV6TBbvq1IBY0x6nAWguLgvpkO+8w8hM79j9FdsdMe5uiXGCsc3DlU+oC4icykJyoPSjtlKCO6gM4UBAOQtrAQZyi4cxGBPmpiMBFqAkR0kJQY/lhMT5qRzDupMiACN0R3QDH9ifkrRRfsGn6LCclY8yy0ScpkwoVJ+4Uwt6n4fzWqeXhjzeP7heiZ+Ct81aKMmHEyP5QJP0/rCalbw4c7i0by3ceiyR4bZDGho7LTf1Pix/yR/axjt9FpsDGQPg9DLvmeny+qtaQ0crWgDsEgI6iUzYBnquafWeJH7//AFsjFb6WUyAZlWWzgXvp9HjqqQQNkS8jLcEbFar+vcSPEzP+j2rMS500U68l0NOwHRWUNMo4h8q99R1T70H5JQ4tEAwFz2/EPGjxWWUYrNBrt7R1PWaHDVMg27GG61AAxLBhtI/+bo+TT3TV9Lbqlal75a89Fzeao91RzG0RMBrQ3aB1jK21OxtaVepcU7ai2tV/iVAwcz/U9VcQOoH0WifxHT4oy9mftrdJuS+1t6Fe4NxWFIOLizlJ7flCzSHcwIpnfJiFbKDjhc9/xFf9tGUYf5ai9tK9aszlpmA6ZO0Karb3l1b07C1cLe3qz7xcB0ODPwtG8naeglbBxylJWifxDyPisNnsQot7GnaUGW9BjKVFjeRrW7NHZWeGGg5n0Tj1lAnC029e5c+JiP8AR7FSh3xBsCEXOjYJDvMqis/kqOAiJXqeh+o5+RltXNbfZrz461iJhlh0dYSOq5ycLDNYjzlIap5txPZfTuZnB4JkOH1SVa4GJiVhmtHUSqH1yciT6JtWVUqjusStVEbhUVb0AxBVFIm7rU6LfvVHho8u5QLrdf3bT6TMEv8AtHDy2H7lc46oH2xd1Ag+a23EjhcvdUpyGTysH+1uAtFSqfZPHbJVRiPcQ4kJRXd5Ja3wvLeyrkdkHs7dLpjJqvJ9Am9woj7xefyWUCgQvgL+scuf3uv2q/TG9yt5H2ZJHdycW1Fu1JvzVqi57eo8m3nJP9svbr9EFOmMBjR8lOUdAB8k/VQNWm3Iy282n+2UViCiUd03LKMLVMzPmTsrIJRAynUU19rssKQJRJgoBQSMpwgFESRUUlRZIiikqdVJEQKKUlFgJQe6GlAmFXUPNjooyKpEwiAoBlRkAGY6KO3PZNGECEFRHVYV87kqE9wFnO3Wr1bD6fm3917PoFunla+4ac/eqNfJ36LGrXLBU5ZykoPbzZiVg1qn+sGML7fbkiGXXuvDbM/kmt602rqhgGVr9Te5nK1qy2ks0vz802OfqaqXV6zT/Kcea2ej3Ip0q104n7GkeU/7n4H5SuRuXlupsaTDapg/Vb+5re7aGHOMOrvdUj/aPhb+hPzViWWiWt3X1avdP2oWzBAHTK11H7O5NN20kfJbXhJkaDqdYty8ifoStVdAMuC4LOPDG0aYddpZUc127XFp+Sq3WTqH8Zz4++Gu+oz+ixOdVi92QMp4hDlX5fMO/ZQEY8kwEBGVNJskKIkyghtEeiiCgiB3RUiUILEogIqdVNKkIqbKdVUQqKFBNgoShKixlYhJSkolK6AEUrj5pJyo49UAZUZGkQgT2UU2QEujCTnnqgTmeyA80VHStbrbSKdF22XN/RbIbrA15s2TXASW1B+YK9D0m/TyqS15Y3VqKbiHDZYFd598Bxkq/niCRlYVQzct8l9+4y6pWBuGDfK2zs6dAwIXPXtXxLqm2evQrot7ETAwg851+oaFxRcJlrifzW84ruBRp0rZjsU2Npt+mf3Wk4mYfeqE9ahH7qrWb83L7d7juAT9FWcd3Z6A7w+Ebv8A31YB/wDULV3bOdpd1ELYaUQzg9kkzUrPPkYgLDA8QVGdYWceGF/LAugH2rHmZB5T+qwSQDn9Vn5dQrMdu2HgLXuAnosmD3omFOZKTlCV+XzLvMSoUFN1ERRRCVF0MoISjKgKkoSgrtdGlSUsqAqbNG3Kh2Q5mjdKXycYV2mjcykpVJWKjKBchOVCooykf6pjhIcnJVNFOVFHBITCxZDKkoAypKCTvKBIChPkq9ygs32WJrLebSq5P8vK78wspuFVqDfF0+5Z+Kk79F0cW/Rmpb+YS0dnHvqAD+qwalaHTOZRrVhMjE5lYNSoHZX6RtwBzmreDJyV1ZMWgA7LkrP4rtpnqusJ/wBIJmE2OF4opQaVWQeSpBHqCuZ1a55a1sOhZP5rruImeJbVmjcNLh6jK4DiB5dU09lP71Qmm2e5Ij9UZ1+nq9P7HhXSqWxdRFQ/+xLv0IWLZuBrGeuFlawW0adC2Z92gxtMfIAfstfaOLagPms4YSV9HkvBTOziWz5ELU1Gua8hdBf0vjZUHnn5LUXzQ26qb5M/VZsXtsqJQjK/LNu/SE4UlKjKAygThCVCVNgypKAMoSO6bDSghIUOQm1GVJSqEDugKiAKMjuiiChMHKUulRAS4qB3VLKnRSV0MkpUZSygB+SQlM49UkqAg4RlJPRGUEPkkM4ULkPMopwQi5viNcz8TS36iEk4CdjiHA+ayrOpiU1t5tV+6QcRhYlQ/Cs3Um+FeXNKMMrPaPkStfUPwhfpWOeqkT/DglZpseMJ74yusqnltRnELk9KBNbHddXcO+wAOTCzhHKanDqwBktMhed6gyNa0Ok8ZZdyfRuT+i9A1Q/amOi4TWi08UWjW4NN9V/1Z/dVlV6PqLzVuCZkEyhSonkLw08o6ql9UVKdB4a53MwElvos2o1tLT2u5alLmP1WVWMrZFRjmHc5C02p04uBjdgWzLpDHgn5Jqmn073lqc8ENg+azljD03mhGeqQOJUOZX5Y9EwdlHmwqgdkScIHLkOZIpKBphSUs5RQNKhKUKFA3NEoSlU6oGnCEhTqggKkodVJWKiCFJQUCA7IHCh2SlArjKrmMEp3dVUd0BBhQunqkJUCKaQoSEBsggMq1nTKoBVjNkghwHEjRR1u9b/+nMPm0H9ytQ90tW64waBr9aOrKR+rf7LS1BgjyX6Jw7dWCk/xDgt/kyNJk1hE7rp7h32Ak9Oq5jR/466O7cRbDK62LmL/ADWiQvPdacRxr4XQWwqD5gN/Zeg3n8def600f9btd1Ons/8A6OVnxLKnl6FolOrcW1uaQaCGwXnpC2F7WFIBnO6rU2LnbD0CxuGXxozCAJl2YVNVxfWPN3SspPlmNM0e0GUBUcAA18Qo3+CfklAwN1t3pi//2Q==" alt="عبد المؤمن" class="credit-photo">
+      <div class="credit-text">طالب في روبوتيك لدى أكاديمية Dyma Tech، وهو من صمم فكرة ومحتوى هذا التطبيق</div>
+    </div>
+  </div>
+  <h1>💊 منبه الدواء</h1>
+  <p>حدّد وقت كل دواء، وسيرن التطبيق باسمه عند حلول الموعد</p>
+</div>
+
+<div class="wrap">
+  <div class="next-card empty" id="nextCard">
+    <div class="label">لا توجد أدوية مضافة بعد</div>
+  </div>
+
+  <button type="button" class="add-btn" id="openAddBtn">+ إضافة دواء جديد</button>
+
+  <div class="med-list" id="medList"></div>
+
+  <div class="note-box">
+    يعتمد هذا التطبيق على بقاء الصفحة مفتوحة في المتصفح والجهاز غير مغلق ليعمل المنبه بشكل صحيح. لا يُنصح باستخدامه كبديل وحيد لمنبه هاتف حقيقي في حالات الأدوية الحرجة.
+  </div>
+</div>
+
+<div class="overlay" id="addOverlay" hidden>
+  <div class="modal">
+    <h2 id="modalTitle">إضافة دواء جديد</h2>
+    <div class="field">
+      <label>اسم الدواء</label>
+      <input type="text" id="medNameInput" placeholder="مثال: باراسيتامول" maxlength="60">
+    </div>
+    <div class="field">
+      <label>وقت الجرعة</label>
+      <input type="time" id="medTimeInput">
+    </div>
+    <div class="field">
+      <label>ملاحظة (اختياري)</label>
+      <input type="text" id="medNoteInput" placeholder="مثال: بعد الأكل، قرص واحد" maxlength="60">
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="repeatCheck" checked>
+      <label for="repeatCheck">تكرار يومياً</label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cancel-btn" id="cancelBtn">إلغاء</button>
+      <button type="button" class="save-btn" id="saveBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="ring-overlay" id="ringOverlay" hidden>
+  <div class="bell">🔔</div>
+  <div class="ring-med" id="ringMedName"></div>
+  <div class="ring-time" id="ringMedNote"></div>
+  <button type="button" class="taken-btn" id="takenBtn">تم أخذ الدواء ✓</button>
+</div>
+
+<script>
+let meds = [];
+let editingId = null;
+let audioCtx = null;
+let beepInterval = null;
+
+const nextCard = document.getElementById('nextCard');
+const creditBadge = document.getElementById('creditBadge');
+const creditPanel = document.getElementById('creditPanel');
+const medList = document.getElementById('medList');
+const openAddBtn = document.getElementById('openAddBtn');
+const addOverlay = document.getElementById('addOverlay');
+const cancelBtn = document.getElementById('cancelBtn');
+const saveBtn = document.getElementById('saveBtn');
+const medNameInput = document.getElementById('medNameInput');
+const medTimeInput = document.getElementById('medTimeInput');
+const medNoteInput = document.getElementById('medNoteInput');
+const repeatCheck = document.getElementById('repeatCheck');
+const modalTitle = document.getElementById('modalTitle');
+const ringOverlay = document.getElementById('ringOverlay');
+const ringMedName = document.getElementById('ringMedName');
+const ringMedNote = document.getElementById('ringMedNote');
+const takenBtn = document.getElementById('takenBtn');
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function openModal(editId){
+  editingId = editId || null;
+  if(editId){
+    const m = meds.find(x=>x.id===editId);
+    modalTitle.textContent = 'تعديل الدواء';
+    medNameInput.value = m.name;
+    medTimeInput.value = m.time;
+    medNoteInput.value = m.note || '';
+    repeatCheck.checked = m.repeat;
+  } else {
+    modalTitle.textContent = 'إضافة دواء جديد';
+    medNameInput.value = ''; medTimeInput.value = ''; medNoteInput.value = ''; repeatCheck.checked = true;
+  }
+  addOverlay.hidden = false;
+  medNameInput.focus();
+}
+function closeModal(){ addOverlay.hidden = true; }
+
+openAddBtn.addEventListener('click', ()=>openModal(null));
+cancelBtn.addEventListener('click', closeModal);
+
+saveBtn.addEventListener('click', ()=>{
+  const name = medNameInput.value.trim();
+  const time = medTimeInput.value;
+  if(!name || !time){ return; }
+  if(editingId){
+    const m = meds.find(x=>x.id===editingId);
+    m.name = name; m.time = time; m.note = medNoteInput.value.trim(); m.repeat = repeatCheck.checked;
+  } else {
+    meds.push({ id:uid(), name, time, note:medNoteInput.value.trim(), repeat:repeatCheck.checked, enabled:true, lastFiredDate:null });
+  }
+  closeModal();
+  render();
+  saveMeds();
+});
+
+function toggleMed(id){
+  const m = meds.find(x=>x.id===id);
+  m.enabled = !m.enabled;
+  render(); saveMeds();
+}
+function deleteMed(id){
+  meds = meds.filter(x=>x.id!==id);
+  render(); saveMeds();
+}
+
+function pad(n){ return n.toString().padStart(2,'0'); }
+
+function renderNextCard(){
+  const active = meds.filter(m=>m.enabled);
+  if(active.length===0){
+    nextCard.className = 'next-card empty';
+    nextCard.innerHTML = '<div class="label">لا توجد أدوية مفعّلة</div>';
+    return;
+  }
+  const now = new Date();
+  const nowMinutes = now.getHours()*60 + now.getMinutes();
+  let best = null, bestDiff = Infinity;
+  active.forEach(m=>{
+    const [h,mi] = m.time.split(':').map(Number);
+    let diff = (h*60+mi) - nowMinutes;
+    if(diff < 0) diff += 24*60;
+    if(diff < bestDiff){ bestDiff = diff; best = m; }
+  });
+  nextCard.className = 'next-card';
+  nextCard.innerHTML = `
+    <div class="label">الجرعة القادمة</div>
+    <div class="med">${best.name}</div>
+    <div class="time">${best.time}</div>
+  `;
+}
+
+function render(){
+  renderNextCard();
+  if(meds.length===0){
+    medList.innerHTML = '<div class="empty-note">أضف أول دواء ليبدأ التطبيق بتذكيرك</div>';
+    return;
+  }
+  const sorted = [...meds].sort((a,b)=>a.time.localeCompare(b.time));
+  medList.innerHTML = sorted.map(m=>`
+    <div class="med-card ${m.enabled?'':'disabled'}">
+      <div class="pill-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <div class="med-info">
+        <div class="med-name">${m.name}</div>
+        <div class="med-meta">${m.note ? m.note+' · ' : ''}${m.repeat ? 'يومياً' : 'مرة واحدة'}</div>
+      </div>
+      <div class="med-time">${m.time}</div>
+      <div class="med-actions">
+        <button type="button" class="toggle ${m.enabled?'on':''}" data-act="toggle" data-id="${m.id}"><span class="knob"></span></button>
+        <button type="button" class="del-btn" data-act="delete" data-id="${m.id}">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+medList.addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  if(btn.dataset.act === 'toggle') toggleMed(id);
+  else if(btn.dataset.act === 'delete') deleteMed(id);
+});
+
+/* Alarm checking loop */
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function checkAlarms(){
+  const now = new Date();
+  const current = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const today = todayStr();
+  meds.forEach(m=>{
+    if(!m.enabled) return;
+    if(m.time === current && m.lastFiredDate !== today){
+      m.lastFiredDate = today;
+      if(!m.repeat) m.enabled = false;
+      fireAlarm(m);
+      saveMeds();
+      render();
+    }
+  });
+}
+setInterval(checkAlarms, 15000);
+
+function fireAlarm(m){
+  ringMedName.textContent = m.name;
+  ringMedNote.textContent = m.note || `موعد الساعة ${m.time}`;
+  ringOverlay.hidden = false;
+  startBeep();
+  try{
+    if('Notification' in window && Notification.permission === 'granted'){
+      new Notification('حان وقت الدواء 💊', { body: m.name });
+    }
+  }catch(e){}
+}
+
+const RINGTONE_NOTES = [880, 1108.7, 1318.5, 1108.7];
+
+function playChime(){
+  const now = audioCtx.currentTime;
+  RINGTONE_NOTES.forEach((freq, i)=>{
+    const start = now + i*0.11;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.22, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + 0.42);
+  });
+}
+
+function startBeep(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    playChime();
+    beepInterval = setInterval(playChime, 1200);
+  }catch(e){}
+}
+function stopBeep(){
+  if(beepInterval) clearInterval(beepInterval);
+  beepInterval = null;
+}
+
+takenBtn.addEventListener('click', ()=>{
+  ringOverlay.hidden = true;
+  stopBeep();
+});
+
+async function saveMeds(){
+  try{ await window.storage.set('meds:list', JSON.stringify(meds), false); }catch(e){}
+}
+async function loadMeds(){
+  try{
+    const res = await window.storage.get('meds:list', false);
+    if(res && res.value) meds = JSON.parse(res.value);
+  }catch(e){}
+}
+
+if('Notification' in window && Notification.permission === 'default'){
+  Notification.requestPermission();
+}
+
+creditBadge.addEventListener('click', ()=>{
+  creditPanel.hidden = !creditPanel.hidden;
+});
+
+(async function init(){
+  await loadMeds();
+  render();
+  checkAlarms();
+})();
+</script>
+</body>
+</html>
